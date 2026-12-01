@@ -3,36 +3,49 @@
 import sys
 
 
-class bcolors:
-    WARNING = '\033[93m'
-    ENDC = '\033[0m'
+def percentages(inventory: dict[str, int]) -> None:
+    total_items = sum(inventory.values())
+    for item_name in inventory.keys():
+        percentage = (inventory[item_name] / total_items) * 100
+        print(f"Item {item_name} represents {percentage:.1f}%")
+
+
+def item_abundancy(inventory: dict[str, int]) -> None:
+    current_amount = None
+    current_item = None
+    for item_name in inventory.keys():
+        if current_amount is None or inventory[item_name] > current_amount:
+            current_amount = inventory[item_name]
+            current_item = item_name
+    print(f"Item most abundant: {current_item} with quantity {current_amount}")
+
+    current_amount = None
+    current_item = None
+    for item_name in inventory.keys():
+        if current_amount is None or inventory[item_name] < current_amount:
+            current_amount = inventory[item_name]
+            current_item = item_name
+    print(f"Item least abundant: {current_item} "
+          f"with quantity {current_amount}")
 
 
 def main() -> None:
     print("=== Inventory System Analysis ===")
     inventory = {}
-    argc = len(sys.argv)
-    if argc == 1:
-        print(bcolors.WARNING +
-              "Error - Please provide inventory parameters." + bcolors.ENDC)
-        print("Usage: python3 ft_inventory_system.py item_a:3 item_b:12")
-        return
-    
+
     for arg in sys.argv[1:]:
         colon_pos = -1
-        for i in range(len(arg)):
-            if arg[i] == ":":
+        i = 0
+        for char in arg:
+            if char == ":":
                 colon_pos = i
                 break
-        if colon_pos == -1 or colon_pos == len(arg) - 1:
+            i += 1
+        if colon_pos <= 0 or colon_pos == len(arg) - 1:
             print(f"Error - invalid parameter '{arg}'")
             continue
         key = arg[:colon_pos]
         value_str = arg[colon_pos + 1:]
-
-        if key == "":
-            print(f"Error - invalid parameter '{arg}'")
-            continue
 
         if key in inventory:
             print(f"Redundant item '{key}' - discarding")
@@ -41,7 +54,7 @@ def main() -> None:
         try:
             amount = int(value_str)
         except ValueError as e:
-            print(f"Amount error for '{key}': {e}")
+            print(f"Quantity error for '{key}': {e}")
             continue
 
         if amount < 0:
@@ -50,9 +63,16 @@ def main() -> None:
         inventory.update({key: amount})
 
     print(f"Got inventory: {inventory}")
-    print(f"Item list: {list(inventory.keys)}")
+    print(f"Item list: {list(inventory.keys())}")
     total = sum(inventory.values())
     print(f"Total quantity of the {len(inventory)} items: {total}")
+    if len(inventory) > 0 and total > 0:
+        percentages(inventory)
+        item_abundancy(inventory)
+
+    inventory.update({"magic_item": 1})
+    print(f"Updated inventory: {inventory}")
 
 
-main()
+if __name__ == "__main__":
+    main()
